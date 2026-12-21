@@ -1,5 +1,5 @@
 import cv2
-import numpy as np
+from contextlib import suppress
 import pandas as pd
 import argparse
 
@@ -10,7 +10,12 @@ args = vars(ap.parse_args())
 img_path = args['image']
 
 #Reading the image with opencv
-img = cv2.imread(img_path)
+try:
+    img = cv2.imread(img_path)
+except cv2.error:
+    ap.error("Unable to decode image. Choose a readable image file.")
+if img is None or img.size == 0:
+    ap.error("Image is missing, empty or unsupported.")
 
 #declaring global variables (are used later on)
 clicked = False
@@ -41,32 +46,36 @@ def draw_function(event, x,y,flags,param):
         b = int(b)
         g = int(g)
         r = int(r)
-       
-cv2.namedWindow('image')
-cv2.setMouseCallback('image',draw_function)
 
-while(1):
+try:
+    cv2.namedWindow('image')
+    cv2.setMouseCallback('image',draw_function)
 
-    cv2.imshow("image",img)
-    if (clicked):
-   
-        #cv2.rectangle(image, startpoint, endpoint, color, thickness)-1 fills entire rectangle 
-        cv2.rectangle(img,(20,20), (750,60), (b,g,r), -1)
+    while(1):
 
-        #Creating text string to display( Color name and RGB values )
-        text = getColorName(r,g,b) + ' R='+ str(r) +  ' G='+ str(g) +  ' B='+ str(b)
-        
-        #cv2.putText(img,text,start,font(0-7),fontScale,color,thickness,lineType )
-        cv2.putText(img, text,(50,50),2,0.8,(255,255,255),2,cv2.LINE_AA)
+        cv2.imshow("image",img)
+        if (clicked):
 
-        #For very light colours we will display text in black colour
-        if(r+g+b>=600):
-            cv2.putText(img, text,(50,50),2,0.8,(0,0,0),2,cv2.LINE_AA)
-            
-        clicked=False
+            #cv2.rectangle(image, startpoint, endpoint, color, thickness)-1 fills entire rectangle
+            cv2.rectangle(img,(20,20), (750,60), (b,g,r), -1)
 
-    #Break the loop when user hits 'esc' key    
-    if cv2.waitKey(20) & 0xFF ==27:
-        break
-    
-cv2.destroyAllWindows()
+            #Creating text string to display( Color name and RGB values )
+            text = getColorName(r,g,b) + ' R='+ str(r) +  ' G='+ str(g) +  ' B='+ str(b)
+
+            #cv2.putText(img,text,start,font(0-7),fontScale,color,thickness,lineType )
+            cv2.putText(img, text,(50,50),2,0.8,(255,255,255),2,cv2.LINE_AA)
+
+            #For very light colours we will display text in black colour
+            if(r+g+b>=600):
+                cv2.putText(img, text,(50,50),2,0.8,(0,0,0),2,cv2.LINE_AA)
+
+            clicked=False
+
+        #Break the loop when user hits 'esc' key
+        if cv2.waitKey(20) & 0xFF ==27:
+            break
+except cv2.error:
+    ap.error("Unable to display this image. Check the image and OpenCV display support.")
+finally:
+    with suppress(cv2.error):
+        cv2.destroyAllWindows()
