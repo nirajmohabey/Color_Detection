@@ -2,6 +2,7 @@ import cv2
 from contextlib import suppress
 import pandas as pd
 import argparse
+from pathlib import Path
 
 #Creating argument parser to take image path from command line
 ap = argparse.ArgumentParser()
@@ -17,13 +18,16 @@ except cv2.error:
 if img is None or img.size == 0:
     ap.error("Image is missing, empty or unsupported.")
 
+#The window shows this copy. Labels are drawn on it, so img keeps the real colors.
+frame = img.copy()
+
 #declaring global variables (are used later on)
 clicked = False
 r = g = b = xpos = ypos = 0
 
 #Reading csv file with pandas and giving names to each column
 index=["color","color_name","hex","R","G","B"]
-csv = pd.read_csv('colors.csv', names=index, header=None)
+csv = pd.read_csv(Path(__file__).resolve().parent / 'colors.csv', names=index, header=None)
 
 #function to calculate minimum distance from all colors and get the most matching color
 def getColorName(R,G,B):
@@ -53,21 +57,21 @@ try:
 
     while(1):
 
-        cv2.imshow("image",img)
+        cv2.imshow("image",frame)
         if (clicked):
 
             #cv2.rectangle(image, startpoint, endpoint, color, thickness)-1 fills entire rectangle
-            cv2.rectangle(img,(20,20), (750,60), (b,g,r), -1)
+            cv2.rectangle(frame,(20,20), (750,60), (b,g,r), -1)
 
             #Creating text string to display( Color name and RGB values )
             text = getColorName(r,g,b) + ' R='+ str(r) +  ' G='+ str(g) +  ' B='+ str(b)
 
             #cv2.putText(img,text,start,font(0-7),fontScale,color,thickness,lineType )
-            cv2.putText(img, text,(50,50),2,0.8,(255,255,255),2,cv2.LINE_AA)
+            cv2.putText(frame, text,(50,50),2,0.8,(255,255,255),2,cv2.LINE_AA)
 
             #For very light colours we will display text in black colour
             if(r+g+b>=600):
-                cv2.putText(img, text,(50,50),2,0.8,(0,0,0),2,cv2.LINE_AA)
+                cv2.putText(frame, text,(50,50),2,0.8,(0,0,0),2,cv2.LINE_AA)
 
             clicked=False
 

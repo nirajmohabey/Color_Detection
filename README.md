@@ -1,8 +1,17 @@
 # Color_Detection
-The project folder contains 3 files:
 
-Color_detection.py – main source code of our project.
+Double-click a point in an image to see its closest color name and RGB values. Press Esc to close the window.
 
-Colorpic.jpg – sample image for experimenting.
+```bash
+pip install opencv-python pandas
+python color_detection.py --image colorpic.jpg
+```
 
-Colors.csv – a file that contains our dataset.
+The label covers part of the picture. Clicking the label still reads the original image underneath it.
+
+Files:
+
+- `color_detection.py`: the program.
+- `colorpic.jpg`: a sample image.
+- `colors.csv`: color names with their hex and RGB values. It must stay beside the program. You can run the program from any folder.
+- `test_color_detection.py`: tests. Run them with `pip install pytest` and `python -m pytest -q`.
